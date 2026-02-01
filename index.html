@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>منصة الألعاب</title>
+<style>
+body{margin:0;font-family:Arial;background:#0f1220;color:#fff}
+header{background:#15183a;padding:20px;text-align:center}
+nav button{margin:5px;padding:8px 14px;border:0;border-radius:6px}
+.section{display:none;padding:20px}
+.show{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
+.card{background:#1b1f4a;padding:12px;border-radius:12px}
+.card img{width:100%;border-radius:8px}
+.admin{position:fixed;bottom:10px;right:10px}
+input{padding:8px;margin:5px;width:80%}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🎮 منصة الألعاب</h1>
+<nav>
+<button onclick="openSection('home')">الرئيسية</button>
+<button onclick="openSection('game')">اللعبة</button>
+</nav>
+</header>
+
+<!-- الرئيسية -->
+<div id="home" class="section show">
+<h2>مرحبًا بك</h2>
+<p id="lockText"></p>
+<div class="grid">
+<div class="card">
+<img src="https://via.placeholder.com/300">
+<h3>لعبة مستقلة</h3>
+<button onclick="openSection('game')">دخول</button>
+</div>
+</div>
+</div>
+
+<!-- صفحة اللعبة -->
+<div id="game" class="section">
+<h2>🎮 لعبة مستقلة</h2>
+<p>لعبة من تطوير خاص</p>
+<button onclick="buy()">شراء / تحميل</button>
+<p id="buyStatus"></p>
+</div>
+
+<!-- لوحة المالك -->
+<button class="admin" onclick="openAdmin()">⚙️</button>
+
+<div id="adminPanel" class="section">
+<h2>لوحة المالك</h2>
+
+<button onclick="toggleSite()">فتح / قفل الموقع</button><br>
+
+<button onclick="setPayment()">إعداد الدفع</button><br>
+<button onclick="setDownload()">إعداد رابط اللعبة</button><br>
+
+<p id="adminStatus"></p>
+</div>
+
+<script>
+let site = localStorage.getItem("site") || "closed";
+let payment = localStorage.getItem("payment");
+let download = localStorage.getItem("download");
+
+function openSection(id){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('show'));
+document.getElementById(id).classList.add('show');
+}
+
+function refresh(){
+document.getElementById("lockText").innerText =
+site==="open" ? "🟢 الموقع مفتوح" : "🔒 الموقع يتطلب اشتراك";
+
+document.getElementById("adminStatus").innerText =
+"الدفع: "+(payment?"جاهز":"غير مفعّل")+" | التحميل: "+(download?"جاهز":"غير مفعّل");
+}
+refresh();
+
+function buy(){
+if(site!=="open"){
+document.getElementById("buyStatus").innerText="❌ الموقع مقفول";
+return;
+}
+if(!payment || !download){
+document.getElementById("buyStatus").innerText="⚠️ الشراء غير مفعّل بعد";
+return;
+}
+window.location.href=download;
+}
+
+function openAdmin(){
+let p=prompt("كلمة مرور المالك:");
+if(p!=="1234") return alert("خطأ");
+openSection("adminPanel");
+}
+
+function toggleSite(){
+site = site==="open"?"closed":"open";
+localStorage.setItem("site",site);
+refresh();
+}
+
+function setPayment(){
+let info=prompt("أدخل بيانات الدفع (Payoneer / بنك):");
+if(info){
+localStorage.setItem("payment",info);
+payment=info;
+refresh();
+}
+}
+
+function setDownload(){
+let link=prompt("أدخل رابط اللعبة:");
+if(link){
+localStorage.setItem("download",link);
+download=link;
+refresh();
+}
+}
+</script>
+
+</body>
+</html>
